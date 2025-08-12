@@ -19,7 +19,9 @@ export default function LoginForm() {
       const res = await apiLogin(form);
       // Parse JWT for roles
       const payload = JSON.parse(atob(res.accessToken.split(".")[1]));
-      login(res.accessToken, res.refreshToken, payload.roles || []);
+      console.log("JWT Payload:", payload);
+      login(res.accessToken, res.refreshToken, payload.roles || [], payload.name || '', payload.email || '');
+      login(res.accessToken, res.refreshToken, payload.roles || [], payload.name || '', payload.email || '');
       navigate("/");
     } catch (err) {
       setError(err.message || "Login failed");
