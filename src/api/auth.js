@@ -2,10 +2,10 @@
 // Use environment variable or fallback to localhost
 //const API_URL = process.env.REACT_APP_API_URL;
 // console.log("API_URL:", API_URL); // Add this line
-const API_URL = "http://localhost:8080/api";
-
+//const API_URL = "http://localhost:8080";
+const API_URL = "https://secureflow-16tr.onrender.com"
 export async function register(data) {
-  const res = await fetch(`${API_URL}/auth/register`, {
+  const res = await fetch(`${API_URL}/api/auth/register`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
@@ -15,7 +15,7 @@ export async function register(data) {
 }
 
 export async function login(data) {
-  const res = await fetch(`${API_URL}/auth/login`, {
+  const res = await fetch(`${API_URL}/api/auth/login`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
@@ -26,7 +26,7 @@ export async function login(data) {
 }
 
 export async function refreshToken(refreshToken) {
-  const res = await fetch(`${API_URL}/auth/refresh-token`, {
+  const res = await fetch(`${API_URL}/api/auth/refresh-token`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ refreshToken }),
@@ -49,8 +49,11 @@ export async function refreshToken(refreshToken) {
 
 
 export async function logout(refreshToken, accessToken) {
+  console.log("🚀 Attempting logout...");
+  console.log("Tokens:", { refreshToken, accessToken });
+
   try {
-    const res = await fetch(`${API_URL}/auth/logout`, {
+    const res = await fetch(`${API_URL}/api/auth/logout`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -59,36 +62,40 @@ export async function logout(refreshToken, accessToken) {
       body: JSON.stringify({ refreshToken }),
     });
 
-    // Optional: check for status
-    if (!res.ok) {
-      console.warn("Logout request failed:", await res.text());
+    const text = await res.text();
+    console.log("Logout response status:", res.status);
+    console.log("Response text:", text);
+
+    if (res.ok) {
+      console.log("Logout successful — clearing tokens and redirecting.");
+      localStorage.removeItem("accessToken");
+      localStorage.removeItem("refreshToken");
+
+      // Final redirect after request completes
+      window.location.href = "/login";
+    } else {
+      console.warn("Logout failed:", text);
     }
 
-    // ✅ Step 1: Remove tokens from localStorage
-    localStorage.removeItem("accessToken");
-    localStorage.removeItem("refreshToken");
-
-    // ✅ Step 2: Redirect to login or home page
-    window.location.href = "/login"; // or use navigate() from react-router
-
-    return await res.text();
+    return text;
   } catch (err) {
-    console.error("Logout error:", err);
+    console.error("Logout request error:", err);
   }
 }
 
 
 
 
+
 export async function resendVerification(email) {
-  const res = await fetch(`${API_URL}/auth/resend-verification?email=${encodeURIComponent(email)}`, {
+  const res = await fetch(`${API_URL}/api/auth/resend-verification?email=${encodeURIComponent(email)}`, {
     method: "POST",
   });
   return res.text();
 }
 
 export async function getProfile(token) {
-  const res = await fetch(`${API_URL}/secure/profile`, {
+  const res = await fetch(`${API_URL}/api/secure/profile`, {
     headers: { Authorization: `Bearer ${token}` },
   });
   if (!res.ok) throw new Error(await res.text());
@@ -97,7 +104,7 @@ export async function getProfile(token) {
 }
 
 export async function updateProfile(token, data) {
-  const res = await fetch(`${API_URL}/secure/profile`, {
+  const res = await fetch(`${API_URL}/api/secure/profile`, {
     method: "PUT",
     headers: {
       "Content-Type": "application/json",
@@ -110,7 +117,7 @@ export async function updateProfile(token, data) {
 
 // Admin endpoints
 export async function getAllUsers(token) {
-  const res = await fetch(`${API_URL}/secure/admin/users`, {
+  const res = await fetch(`${API_URL}/api/secure/admin/users`, {
     headers: { Authorization: `Bearer ${token}` },
     credentials: "include"
   });
@@ -118,7 +125,7 @@ export async function getAllUsers(token) {
   return res.json();
 }
 export async function updateUserProfile(token, userId, data) {
-  const res = await fetch(`${API_URL}/secure/admin/users/${userId}`, {
+  const res = await fetch(`${API_URL}/api/secure/admin/users/${userId}`, {
     method: "PUT",
     headers: {
       "Content-Type": "application/json",
@@ -132,7 +139,7 @@ export async function updateUserProfile(token, userId, data) {
 
 
 export async function getAuditLogs(token) {
-  const res = await fetch(`${API_URL}/secure/admin/audit-logs`, {
+  const res = await fetch(`${API_URL}/api/secure/admin/audit-logs`, {
     headers: { Authorization: `Bearer ${token}` },
     credentials: "include"
   });
